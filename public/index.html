@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071a12">
+<title>Krikbuzz Live</title>
+<style>
+:root{--bg:#071a12;--card:#0f2a1f;--line:#1d4231;--text:#eaf5ee;--mute:#8fb0a0;--gold:#ffd23f;--green:#2fdc8a;--red:#ff5a5f;--blue:#4aa8ff;--purple:#b681ff;--amber:#ffb454}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 500px at 50% -10%,#0f3a28,var(--bg));color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:68rem;margin:auto;padding:0 1rem 3rem}
+.hero{position:sticky;top:0;z-index:5;margin:0 -1rem;padding:.8rem 1rem;background:rgba(7,26,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hero-in{max-width:68rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{font-weight:800;letter-spacing:.04em;font-size:.85rem;color:var(--gold)}
+.live{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:700;padding:.15rem .6rem;border-radius:99px;background:#17402d;color:var(--green)}
+.live::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor;animation:pulse 1.4s infinite}
+.live.off{background:#44211f;color:var(--red)}
+@keyframes pulse{50%{opacity:.25}}
+#team{color:var(--mute);font-size:.95rem;margin-top:.3rem}
+#score{font-size:clamp(2.6rem,9vw,4rem);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+#meta{color:var(--mute);font-variant-numeric:tabular-nums}
+#msg{margin:.8rem 0 0;min-height:1.4rem;color:var(--amber);font-weight:600}
+main{display:grid;gap:1rem;margin-top:1rem}
+@media(min-width:900px){main{grid-template-columns:1.25fr 1fr;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
+.card h2{margin:0 0 .7rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.full{grid-column:1/-1}
+ul,ol{margin:0;padding:0;list-style:none}
+#feed{max-height:26rem;overflow:auto}
+#feed li{display:flex;gap:.7rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--line)}
+#feed li:last-child{border:0}
+.over{min-width:2.6rem;color:var(--mute);font-variant-numeric:tabular-nums;font-size:.85rem}
+.badge{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:#26443a;color:var(--text)}
+.badge.r0{background:#22372f;color:var(--mute)}
+.badge.r4{background:var(--blue);color:#04202e}
+.badge.r6{background:var(--purple);color:#1d0b33}
+.badge.w{background:var(--red);color:#2a0507}
+.badge.wd{background:var(--amber);color:#2b1802}
+.txt{flex:1}
+.pick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+button,input{font:inherit;color:inherit}
+input{width:100%;background:#0a2018;border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem}
+input::placeholder{color:#5f8272}
+button{cursor:pointer;border:0;border-radius:10px;padding:.6rem 1rem;font-weight:700;background:var(--gold);color:#241a00;transition:transform .08s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+.pick-row button{padding:.9rem 0;font-size:1.1rem;background:#15402e;color:var(--text);border:1px solid var(--line)}
+.pick-row button:hover{border-color:var(--gold)}
+form{display:flex;flex-wrap:wrap;gap:.5rem}
+form input{flex:1 1 9rem}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#open,#reply{color:var(--mute);margin:.2rem 0 .8rem}
+#reply{color:var(--text);margin:.8rem 0 0;min-height:1.4rem}
+#board li{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--line);counter-increment:r}
+#board li::before{content:counter(r);color:var(--gold);font-weight:800;width:1.6rem}
+#board li span{flex:1}
+#board{counter-reset:r}
+#sum li{padding:.45rem 0 .45rem .9rem;border-left:3px solid var(--gold);margin-bottom:.5rem;background:#0b2219;border-radius:0 8px 8px 0}
+#chat{max-height:14rem;overflow:auto;margin-bottom:.7rem}
+#chat li{padding:.3rem 0}#chat b{color:var(--gold)}
+.empty{color:var(--mute);font-style:italic}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hero-in">
+  <div><div class="brand">KRIKBUZZ LIVE</div><div id="team">Krikbuzz Live</div><div id="score" role="status" aria-label="Current score">Loading…</div><div id="meta"></div></div>
+  <span id="conn" class="live off">CONNECTING</span>
+</div></header>
+<div class="wrap">
+<p id="msg" role="alert"></p>
+<form id="auth" class="card" aria-label="Log in or sign up">
+  <input name="name" aria-label="Name (sign up only)" placeholder="Name (sign up only)" autocomplete="name">
+  <input name="email" type="email" aria-label="Email" placeholder="Email" required autocomplete="email">
+  <input name="password" type="password" aria-label="Password" placeholder="Password (6+ characters)" required autocomplete="current-password">
+  <button value="login">Log in</button><button value="signup">Sign up</button>
+</form>
+<main>
+  <section class="card" aria-labelledby="h-feed"><h2 id="h-feed">Ball by ball</h2>
+    <ul id="feed" aria-live="polite"><li id="nofeed" class="empty">Waiting for the first ball…</li></ul></section>
+  <section class="card" aria-labelledby="h-pred"><h2 id="h-pred">Predict the next over</h2>
+    <p id="open">Loading…</p>
+    <div id="picks" class="pick-row"><button>0-5</button><button>6-10</button><button>11+</button></div>
+    <p class="empty" style="margin:.7rem 0 0">Runs in that over. 10 points for the right bucket, 3 for the one next to it.</p></section>
+  <section class="card" aria-labelledby="h-board"><h2 id="h-board">Leaderboard</h2><ol id="board"></ol></section>
+  <section class="card" aria-labelledby="h-sum"><h2 id="h-sum">Innings summary</h2><ul id="sum"><li class="empty">Shown when an innings ends.</li></ul></section>
+  <section class="card" aria-labelledby="h-ask"><h2 id="h-ask">Ask the match</h2>
+    <form id="ask"><input aria-label="Question" placeholder="Who is the top scorer?" maxlength="200" required><button>Ask</button></form>
+    <p id="reply" aria-live="polite"></p></section>
+  <section class="card" aria-labelledby="h-chat"><h2 id="h-chat">Fan chat</h2>
+    <ul id="chat" aria-live="polite"></ul>
+    <form id="say"><input aria-label="Chat message" placeholder="Say something nice…" maxlength="200" required><button>Send</button></form></section>
+</main>
+</div>
+<script>
+const $ = id => document.getElementById(id), base = '/api/matches/demo';
+let token = sessionStorage.t, since = null, open, lastChat = 0;
+async function api(url, body) {
+  const r = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) } : {});
+  const d = await r.json(); if (!r.ok) throw Error(d.error); return d;
+}
+const tell = t => $('msg').textContent = t;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const item = (list, text) => { const li = el('li', '', text); list.append(li); return li; };
+const setConn = on => { $('conn').textContent = on ? 'LIVE' : 'RECONNECTING'; $('conn').className = 'live' + (on ? '' : ' off'); };
+async function refresh() {
+  try {
+    const [m] = await api('/api/matches'); open = m.openOver;
+    $('open').textContent = `Open now: innings ${open.innings}, over ${open.over}`;
+    const { leaderboard } = await api(base + '/leaderboard');
+    $('board').replaceChildren();
+    leaderboard.forEach(p => { const li = el('li'); li.append(el('span', '', p.name), el('b', '', p.points)); $('board').append(li); });
+    if (!leaderboard.length) $('board').append(el('li', 'empty', 'No predictions yet. Be the first.'));
+  } catch { tell('Could not refresh. Retrying…'); }
+}
+function onBall(b) {
+  if (b.seq <= since) return;
+  since = b.seq; $('nofeed')?.remove();
+  $('team').textContent = `${b.team} batting`;
+  $('score').textContent = `${b.score.runs}/${b.score.wickets}`;
+  $('meta').textContent = `Overs ${b.score.overs} · Run rate ${b.score.runRate}` + (b.score.target ? ` · Target ${b.score.target}` : '');
+  const cls = b.kind === 'wicket' ? 'w' : b.kind === 'wide' ? 'wd' : 'r' + b.runs;
+  const li = el('li'); li.id = 'b' + b.seq;
+  li.append(el('span', 'over', `${b.over}.${b.ball}`), el('span', 'badge ' + cls, b.kind === 'wicket' ? 'W' : b.kind === 'wide' ? 'Wd' : b.runs), el('span', 'txt', b.commentary));
+  $('feed').prepend(li); if ($('feed').children.length > 60) $('feed').lastChild.remove();
+}
+function addChat(m) { const li = el('li'); li.append(el('b', '', m.name + ': '), document.createTextNode(m.text)); $('chat').append(li); $('chat').scrollTop = 1e6; }
+function showSum(m) { $('sum').replaceChildren(); m.highlights.forEach(t => item($('sum'), t)); }
+async function connect() {
+  try { if (since === null) since = Math.max(0, (await api('/api/matches'))[0].lastSeq - 30); }
+  catch { tell('Server unreachable. Retrying…'); return setTimeout(connect, 2000); }
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws?matchId=demo&since=${since}`);
+  ws.onopen = () => { tell(''); setConn(true); refresh(); api(base + '/summary').then(d => d.highlights.length && showSum(d)).catch(() => {}); };
+  ws.onclose = () => { setConn(false); tell('Connection lost. Reconnecting…'); setTimeout(connect, 1000); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'ball') { onBall(m); if (m.overEnd || m.ball === 1) refresh(); }
+    if (m.type === 'summary') showSum(m);
+    if (m.type === 'commentary') { const t = $('b' + m.seq)?.querySelector('.txt'); if (t) t.textContent = m.text; }
+    if (m.type === 'chat' && m.id > lastChat) { lastChat = m.id; addChat(m); }
+  };
+}
+const guard = fn => async e => { e.preventDefault(); tell(''); try { await fn(e); } catch (x) { tell(x.message); } };
+$('auth').onsubmit = guard(async e => {
+  const d = await api('/api/auth/' + e.submitter.value, Object.fromEntries(new FormData(e.target)));
+  token = sessionStorage.t = d.token; $('auth').hidden = true; tell(`Welcome, ${d.user.name}!`);
+});
+$('picks').onclick = guard(async e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  await api(base + '/predictions', { innings: open.innings, over: open.over, bucket: e.target.textContent });
+  tell(`Prediction saved: ${e.target.textContent}`);
+});
+$('ask').onsubmit = guard(async e => {
+  $('reply').textContent = 'Checking the scorebook…';
+  try { $('reply').textContent = (await api(base + '/ask', { question: e.target[0].value })).answer; }
+  catch (x) { $('reply').textContent = ''; throw x; }
+});
+$('say').onsubmit = guard(async e => { await api(base + '/chat', { text: e.target[0].value }); e.target.reset(); });
+$('auth').hidden = !!token; connect();
+</script>
+</body>
+</html>
